@@ -1,4 +1,4 @@
-# Marché du Gabon 🇬🇦
+# Nova Shop 🇬🇦
 
 Une marketplace en ligne pour découvrir et publier des annonces partout au Gabon.
 
