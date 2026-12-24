@@ -117,20 +117,20 @@ create policy "Members view own profile" on public.profiles
 for select to authenticated using (id = auth.uid());
 create policy "Members update own profile" on public.profiles
 for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+-- Prevent users from promoting themselves to seller/admin through profile updates.
+revoke update on public.profiles from authenticated;
+grant update (display_name, phone, city) on public.profiles to authenticated;
 
 create policy "Buyers view own orders" on public.orders
 for select to authenticated using (buyer_id = auth.uid());
-create policy "Buyers create own orders" on public.orders
-for insert to authenticated with check (buyer_id = auth.uid());
+-- Order creation and totals must be validated by a trusted server.
+-- Do not allow browsers to insert orders directly.
 create policy "Buyers view own order items" on public.order_items
 for select to authenticated using (
   exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = auth.uid())
   or seller_id = auth.uid()
 );
-create policy "Buyers create items for own orders" on public.order_items
-for insert to authenticated with check (
-  exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = auth.uid())
-);
+-- Order items are inserted by the trusted server together with a validated order.
 
 create policy "Users manage own favorites" on public.favorites
 for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
@@ -140,3 +140,8 @@ for select to authenticated using (
 );
 -- Payment event writes must be done by a trusted server after provider verification,
 -- never directly from a browser using the public anon key.
+
+-- Browser users may read their own payment status, but cannot write payment events.
+revoke insert, update, delete on public.payment_events from anon, authenticated;
+revoke insert, update, delete on public.orders from anon, authenticated;
+revoke insert, update, delete on public.order_items from anon, authenticated;
