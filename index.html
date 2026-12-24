@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087443">
+  <meta name="description" content="Marché du Gabon : achetez et vendez facilement partout au Gabon.">
+  <title>Marché du Gabon — Achetez et vendez près de chez vous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Marché du Gabon accueil"><span class="brand-mark">M</span><span>Marché<span class="brand-green"> du Gabon</span></span></a>
+  <div class="header-actions">
+    <button class="text-button" id="sellTop">Vendre un produit</button>
+    <button class="cart-button" id="openCart" aria-label="Ouvrir le panier">Panier <span id="cartCount">0</span></button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">LE MARCHÉ EN LIGNE DU GABON</span>
+      <h1>Tout le Gabon<br><span>à portée de clic.</span></h1>
+      <p>Découvre des produits près de chez toi, ou propose tes articles à des acheteurs partout au Gabon.</p>
+      <div class="hero-actions"><button class="primary-button" id="exploreBtn">Découvrir les produits</button><button class="light-button" id="sellHero">Je veux vendre</button></div>
+      <div class="trust-line"><span>🇬🇦</span> Pensé pour les acheteurs et vendeurs du Gabon</div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><div class="art-card art-card-one">🛍️<b>Ton marché</b><small>en un seul endroit</small></div><div class="art-card art-card-two">📦<b>Des trouvailles</b><small>près de chez toi</small></div><div class="art-bag">🛒</div></div>
+  </section>
+  <section class="search-section" id="catalogue">
+    <div><span class="eyebrow">LA SÉLECTION</span><h2>Qu'est-ce que tu recherches ?</h2></div>
+    <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Chercher un produit..." aria-label="Chercher un produit"></label>
+  </section>
+  <nav class="categories" id="categories" aria-label="Catégories">
+    <button class="category active" data-category="Tous">Tout voir</button>
+    <button class="category" data-category="Téléphones">📱 Téléphones</button>
+    <button class="category" data-category="Mode">👕 Mode</button>
+    <button class="category" data-category="Maison">🏠 Maison</button>
+    <button class="category" data-category="Électronique">🎧 Électronique</button>
+    <button class="category" data-category="Alimentation">🥑 Alimentation</button>
+    <button class="category" data-category="Autres">✨ Autres</button>
+  </nav>
+  <section class="products-section">
+    <div class="section-heading"><div><span class="eyebrow">À DÉCOUVRIR</span><h2>Les annonces du marché</h2></div><span class="result-count" id="resultCount"></span></div>
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state hidden" id="emptyState"><div>🔎</div><h3>Aucun produit trouvé</h3><p>Essaie un autre mot ou choisis une autre catégorie.</p><button class="light-button" id="resetSearch">Voir tous les produits</button></div>
+  </section>
+  <section class="seller-banner"><div><span class="eyebrow light-eyebrow">TU AS QUELQUE CHOSE À VENDRE ?</span><h2>Fais découvrir tes produits<br>à tout le Gabon.</h2><p>Publie une annonce gratuitement pour commencer.</p></div><button class="white-button" id="sellBottom">Publier une annonce <span>→</span></button></section>
+  <section class="how-section"><span class="eyebrow">SIMPLE ET PRATIQUE</span><h2>Comment ça marche ?</h2><div class="steps"><article><span>01</span><h3>Découvre</h3><p>Parcours les annonces et trouve ce qu'il te faut.</p></article><article><span>02</span><h3>Contacte</h3><p>Échange directement avec le vendeur pour les détails.</p></article><article><span>03</span><h3>Conviens du paiement</h3><p>Choisissez ensemble un mode de paiement et une livraison adaptés.</p></article></div></section>
+</main>
+<footer><a class="brand footer-brand" href="#"><span class="brand-mark">M</span><span>Marché<span class="brand-green"> du Gabon</span></span></a><p>Le commerce local, plus simple.</p><small>© <span id="year"></span> Marché du Gabon. Les annonces sont publiées par leurs vendeurs.</small></footer>
+<div class="modal hidden" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle"><div class="modal-card"><button class="close-button" data-close="sellModal" aria-label="Fermer">×</button><span class="eyebrow">ESPACE VENDEUR</span><h2 id="sellTitle">Publier une annonce</h2><p class="modal-intro">Présente ton produit et indique comment te joindre.</p><form id="sellForm"><label>Nom du produit<input name="name" required maxlength="70" placeholder="Ex. Téléphone Samsung"></label><div class="form-row"><label>Prix (FCFA)<input name="price" type="number" min="1" required placeholder="Ex. 45000"></label><label>Catégorie<select name="category"><option>Téléphones</option><option>Mode</option><option>Maison</option><option>Électronique</option><option>Alimentation</option><option>Autres</option></select></label></div><label>Ville / quartier<input name="location" required maxlength="60" placeholder="Ex. Libreville, Akanda..."></label><label>Ton numéro WhatsApp<input name="phone" type="tel" required placeholder="Ex. 077 00 00 00"></label><label>Lien de la photo (facultatif)<input name="image" type="url" placeholder="https://..."></label><label>Description<textarea name="description" rows="3" maxlength="300" placeholder="Décris ton produit..."></textarea></label><button class="primary-button full-button" type="submit">Publier mon annonce</button><small class="form-note">Cette première version enregistre les annonces sur cet appareil. Elles ne sont pas encore visibles sur les autres téléphones.</small></form></div></div>
+<div class="modal hidden" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><div class="modal-card"><button class="close-button" data-close="cartModal" aria-label="Fermer">×</button><span class="eyebrow">TES ACHATS</span><h2 id="cartTitle">Mon panier</h2><div id="cartItems"></div><div class="cart-total"><span>Total</span><strong id="cartTotal">0 FCFA</strong></div><p class="form-note">Le panier est une liste de produits. Le paiement en ligne sécurisé sera ajouté après le choix d'un prestataire de paiement.</p><button class="primary-button full-button" id="contactSellers">Contacter les vendeurs</button></div></div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
