@@ -2,27 +2,20 @@
 
 Une première version de marketplace pour découvrir et publier des annonces au Gabon.
 
-## Fonctionnalités
-- Catalogue de démonstration avec catégories et recherche.
-- Panier local.
-- Formulaire de publication d'annonce.
-- Contact des vendeurs via WhatsApp.
+## Déjà disponible
+- Catalogue de démonstration, recherche et catégories.
+- Panier local et contact vendeur par WhatsApp.
+- Formulaire de publication de démonstration.
 - Interface adaptée aux téléphones et ordinateurs.
+- Workflow de déploiement GitHub Pages.
 
-## Mise en ligne avec GitHub Pages
-1. Ouvre **Settings** dans le dépôt GitHub.
-2. Va dans **Pages**.
-3. Dans **Build and deployment**, choisis **Deploy from a branch**.
-4. Sélectionne la branche `main` et le dossier `/ (root)`, puis **Save**.
-5. Attends la fin du déploiement. GitHub affichera l'adresse du site dans cette page.
+## Activer le backend partagé
+Le schéma de base de données est préparé dans `supabase/schema.sql`. Suivre les étapes de `supabase/SETUP.md` pour créer le projet Supabase et appliquer les règles de sécurité.
 
-## Limites importantes
-Cette version est un prototype front-end : les annonces et le panier sont enregistrés dans le navigateur de l'appareil. Ils ne sont pas partagés entre utilisateurs et ne constituent pas encore un vrai compte vendeur.
-Aucun paiement en ligne n'est activé. Ne saisis pas de données bancaires ici. Avant d'encaisser des paiements, il faudra choisir et intégrer un prestataire disponible au Gabon, avec un serveur sécurisé, la vérification des transactions et une politique de remboursement.
+**Important :** le site visible actuellement reste une démonstration locale. Les annonces et le panier ne sont pas encore partagés entre utilisateurs. Les comptes et commandes réels ne sont pas encore connectés à la base de données.
 
-## Prochaines étapes
-- Backend et base de données partagée.
-- Comptes acheteurs et vendeurs.
-- Modération des annonces.
-- Paiement mobile sécurisé et suivi des commandes.
-- Commission de plateforme et tableau de bord administrateur.
+## Paiements
+Aucun paiement en ligne n'est activé. L'intégration Mobile Money nécessitera un prestataire qui accepte les commerçants au Gabon et un serveur privé pour vérifier les transactions. Ne jamais publier une clé secrète dans le code du site.
+
+## Publication
+Dans GitHub, ouvrir **Settings → Pages** et vérifier que la source est **GitHub Actions**. Le workflow `.github/workflows/pages.yml` publie le contenu du dépôt sur GitHub Pages.
