@@ -24,6 +24,7 @@
   $('myStore').innerHTML='<div class="store-link"><b>'+escapeHtml(data.name)+'</b><br><span>'+escapeHtml(data.city)+'</span><br><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener">Ouvrir ma boutique ↗</a><button type="button" id="copyShopLink" class="link-btn">Copier le lien</button><br><small>Forfait : '+escapeHtml(data.plan.toUpperCase())+'</small></div>';
   $('copyShopLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);notice('Lien copié.');}catch{notice(url);}};
   await loadProducts();
+  await loadOrders();
  }
  async function loadProducts(){
   const {data,error}=await client.from('saas_products').select('*').eq('store_id',currentStore.id).order('created_at',{ascending:false});
@@ -37,6 +38,22 @@
    item.querySelector('button').onclick=async()=>{if(!confirm('Supprimer ce produit ?'))return;const {error}=await client.from('saas_products').delete().eq('id',p.id).eq('store_id',currentStore.id);if(error)notice(error.message);else{notice('Produit supprimé.');await loadProducts();}};
    $('productList').appendChild(item);
   }
+ }
+ async function loadOrders(){
+  const {data,error}=await client.from('saas_orders').select('*').eq('store_id',currentStore.id).order('created_at',{ascending:false}).limit(100);
+  if(error){notice('Commandes : '+error.message);return;}
+  const all=data||[], pending=all.filter(o=>o.status==='new').length, done=all.filter(o=>o.status==='completed').length;
+  $('orderStats').innerHTML='<div><small>Total demandes</small><b>'+all.length+'</b></div><div><small>Nouvelles</small><b>'+pending+'</b></div><div><small>Terminées</small><b>'+done+'</b></div>';
+  $('orderList').innerHTML='';
+  if(!all.length){$('orderList').innerHTML='<p class="empty-state">Aucune demande reçue pour le moment.</p>';return;}
+  const labels={new:'Nouvelle',processing:'En cours',completed:'Terminée',cancelled:'Annulée'};
+  all.forEach(o=>{
+   const card=document.createElement('article');card.className='order-card';
+   card.innerHTML='<div class="order-top"><b>'+escapeHtml(o.product_name)+'</b><span class="order-status">'+labels[o.status]+'</span></div><p><b>'+escapeHtml(o.customer_name)+'</b> · '+escapeHtml(o.customer_phone)+'</p><p>'+o.quantity+' × '+Number(o.unit_price_xaf).toLocaleString('fr-FR')+' FCFA = <strong>'+Number(o.quantity*o.unit_price_xaf).toLocaleString('fr-FR')+' FCFA</strong></p>'+(o.customer_message?'<p class="order-message">'+escapeHtml(o.customer_message)+'</p>':'')+'<small>'+new Date(o.created_at).toLocaleString('fr-FR')+'</small><label>État de la demande<select class="order-state"><option value="new">Nouvelle</option><option value="processing">En cours</option><option value="completed">Terminée</option><option value="cancelled">Annulée</option></select></label>';
+   const select=card.querySelector('select');select.value=o.status;
+   select.onchange=async()=>{const {error}=await client.from('saas_orders').update({status:select.value}).eq('id',o.id).eq('store_id',currentStore.id);if(error){notice(error.message);select.value=o.status;}else{notice('Statut mis à jour.');await loadOrders();}};
+   $('orderList').appendChild(card);
+  });
  }
  $('signUp').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(password.length<8){notice('Choisis un mot de passe de 8 caractères minimum.');return;}const {data,error}=await client.auth.signUp({email,password});notice(error?error.message:(data.session?'Compte créé et connecté.':'Compte créé. Vérifie ton e-mail si une confirmation est demandée.'));await refresh();};
  $('signIn').onclick=async()=>{const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});notice(error?error.message:'Connexion réussie.');await refresh();};
