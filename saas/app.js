@@ -6,7 +6,7 @@
  $('closeAuth').onclick=()=>{$('authModal').hidden=true};
  $('goWorkspace').onclick=()=>{$('authModal').hidden=true};
  if(!client){notice("La connexion à la base de données n'est pas configurée.");return;}
- let currentUser=null,currentStore=null;
+ let currentUser=null,currentStore=null,orderChannel=null,lastSeenOrderId=null;
  const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shopUrl=slug=>new URL('boutique.html?store='+encodeURIComponent(slug),location.href).href;
  async function refresh(){
@@ -25,6 +25,24 @@
   $('copyShopLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);notice('Lien copié.');}catch{notice(url);}};
   await loadProducts();
   await loadOrders();
+  subscribeToOrders();
+ }
+
+ function subscribeToOrders(){
+  if(!currentStore||!client.channel)return;
+  if(orderChannel){client.removeChannel(orderChannel);orderChannel=null;}
+  orderChannel=client.channel('saas-orders-'+currentStore.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'saas_orders',filter:'store_id=eq.'+currentStore.id},payload=>{
+    const order=payload.new||{};
+    if(lastSeenOrderId&&order.id!==lastSeenOrderId){
+     notice('Nouvelle demande reçue : '+(order.product_name||'un produit')+'.');
+     if('Notification' in window&&Notification.permission==='granted'){
+      new Notification('Nouvelle demande sur Nova SaaS',{body:(order.product_name||'Produit')+' · '+(order.customer_name||'Client')});
+     }
+    }
+    lastSeenOrderId=order.id||lastSeenOrderId;
+    loadOrders();
+   }).subscribe();
  }
  async function loadProducts(){
   const {data,error}=await client.from('saas_products').select('*').eq('store_id',currentStore.id).order('created_at',{ascending:false});
@@ -55,9 +73,15 @@
    $('orderList').appendChild(card);
   });
  }
+ $('enableAlerts').onclick=async()=>{
+  if(!('Notification' in window)){notice('Les notifications ne sont pas disponibles sur ce navigateur.');return;}
+  const permission=await Notification.requestPermission();
+  notice(permission==='granted'?'Les alertes sont activées sur cet appareil.':'Les alertes ne sont pas autorisées.');
+  $('enableAlerts').textContent=permission==='granted'?'Alertes activées':'Activer les alertes';
+ };
  $('signUp').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(password.length<8){notice('Choisis un mot de passe de 8 caractères minimum.');return;}const {data,error}=await client.auth.signUp({email,password});notice(error?error.message:(data.session?'Compte créé et connecté.':'Compte créé. Vérifie ton e-mail si une confirmation est demandée.'));await refresh();};
  $('signIn').onclick=async()=>{const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});notice(error?error.message:'Connexion réussie.');await refresh();};
- $('signOut').onclick=async()=>{await client.auth.signOut();notice('Déconnecté.');await refresh();};
+ $('signOut').onclick=async()=>{if(orderChannel){await client.removeChannel(orderChannel);orderChannel=null;}lastSeenOrderId=null;await client.auth.signOut();notice('Déconnecté.');await refresh();};
  $('storeForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const payload={owner_id:currentUser.id,name:f.get('name').trim(),slug:f.get('slug').trim().toLowerCase(),city:f.get('city').trim(),description:f.get('description').trim()};const {error}=await client.from('saas_stores').insert(payload);if(error){notice(error.message);return;}notice('Ta boutique est créée !');await loadStore();};
  $('productForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const payload={store_id:currentStore.id,name:f.get('name').trim(),price_xaf:Number(f.get('price')),image_url:f.get('image_url').trim()||null,description:f.get('description').trim()};const {error}=await client.from('saas_products').insert(payload);if(error){notice(error.message);return;}e.currentTarget.reset();notice('Produit ajouté à ta boutique.');await loadProducts();};
  client.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();
