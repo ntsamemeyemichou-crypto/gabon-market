@@ -34,7 +34,7 @@
   orderChannel=client.channel('saas-orders-'+currentStore.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'saas_orders',filter:'store_id=eq.'+currentStore.id},payload=>{
     const order=payload.new||{};
-    if(lastSeenOrderId&&order.id!==lastSeenOrderId){
+    if(order.id!==lastSeenOrderId){
      notice('Nouvelle demande reçue : '+(order.product_name||'un produit')+'.');
      if('Notification' in window&&Notification.permission==='granted'){
       new Notification('Nouvelle demande sur Nova SaaS',{body:(order.product_name||'Produit')+' · '+(order.customer_name||'Client')});
@@ -60,7 +60,7 @@
  async function loadOrders(){
   const {data,error}=await client.from('saas_orders').select('*').eq('store_id',currentStore.id).order('created_at',{ascending:false}).limit(100);
   if(error){notice('Commandes : '+error.message);return;}
-  const all=data||[], pending=all.filter(o=>o.status==='new').length, done=all.filter(o=>o.status==='completed').length;
+  const all=data||[];if(all.length)lastSeenOrderId=all[0].id;const pending=all.filter(o=>o.status==='new').length, done=all.filter(o=>o.status==='completed').length;
   $('orderStats').innerHTML='<div><small>Total demandes</small><b>'+all.length+'</b></div><div><small>Nouvelles</small><b>'+pending+'</b></div><div><small>Terminées</small><b>'+done+'</b></div>';
   $('orderList').innerHTML='';
   if(!all.length){$('orderList').innerHTML='<p class="empty-state">Aucune demande reçue pour le moment.</p>';return;}
